@@ -386,7 +386,7 @@ export default function resultPage() {
 
             try {
                 ///api/ig-story-confirmation?name=${studentInfo?.std_info_nick_name}
-                const response = await fetch(`https://cc37-mock.etamarov.me/api/ig-story-confirmation?name=${studentInfo?.std_info_nick_name}`);
+                const response = await fetch(`/api/ig-story-confirmation?name=${studentInfo?.std_info_nick_name}`);
                 if (!response.ok) throw new Error('Network response was not ok');
 
                 const blob = await response.blob();
