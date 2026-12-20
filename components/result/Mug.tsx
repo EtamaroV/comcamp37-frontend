@@ -29,7 +29,7 @@ export default function Mug() {
                         ease: "easeOut"
                     }}
                 >
-                    <Image src="https://storage.comcamp.io/web-assets/result/goose-shadow.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                    <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/goose-shadow.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                         className="absolute w-[80%] -bottom-[40px] -left-[5px]"
                     />
                 </motion.div>

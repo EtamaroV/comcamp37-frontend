@@ -51,7 +51,7 @@ const resultState = {
         more: 'ทีมงานอยากบอกว่า อย่าเพิ่งเสียใจไปนะครับ! พวกเราเห็นถึงความตั้งใจของน้องๆ จากใบสมัคร และหวังเป็นอย่างยิ่งว่าเราจะได้พบกันใหม่ในกิจกรรมครั้งต่อๆ ไปของ ภาควิชาวิศวกรรมคอมพิวเตอร์ คณะวิศวกรรมศาสตร์ มหาวิทยาลัยเทคโนโลยีพระจอมเกล้าธนบุรี ครับ',
 
         stamp: 'fail',
-        image: 'https://storage.comcamp.io/web-assets/result/fail.webp'
+        image: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/fail.webp`
     },
     pass: {
         confirm: true,
@@ -62,7 +62,7 @@ const resultState = {
         more: (<span>ขอแสดงความยินดีด้วยนะครับ! ขอให้น้องๆ เข้าไป กดยืนยันสิทธิ์ ในระบบ ภายใน วันที่ 22 มีนาคม 2569 ก่อนเวลา 23.59 น.<br/>*** หมายเหตุ : หากไม่ดำเนินการภายในวันและเวลาที่กำหนด ทางทีมงานจะถือว่าน้องสละสิทธิ์ และจะทำการเรียกตัวสำรองในลำดับถัดไปทันทีครับ</span>),
 
         stamp: 'pass',
-        image: 'https://storage.comcamp.io/web-assets/result/pass.webp'
+        image: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/pass.webp`
     },
     reserve: {
         confirm: false,
@@ -73,7 +73,7 @@ const resultState = {
         more: (<span>ขอให้น้องๆ รอติดตามประกาศการเรียกตัวสำรอง ในวันที่ 23 มีนาคม 2569 ทางโทรศัพท์ได้เลยนะครับ</span>),
 
         stamp: 'reserve',
-        image: 'https://storage.comcamp.io/web-assets/result/reserve.webp'
+        image: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/reserve.webp`
     },
     waiting_for_announcement: {
         confirm: false,
@@ -84,7 +84,7 @@ const resultState = {
         more: '',
 
         stamp: '',
-        image: 'https://storage.comcamp.io/web-assets/result/reserve.webp'
+        image: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/reserve.webp`
     }
 };
 
@@ -569,10 +569,10 @@ export default function resultPage() {
                             <div className="flex flex-col md:flex-row gap-x-3 gap-y-3">
                                 <div className="flex flex-col items-center">
                                     <div className="flex flex-col items-center bg-white pt-5 pb-5 gap-y-5 rounded-sm max-w-[350px]">
-                                        <Image src="https://storage.comcamp.io/web-assets/result/confirmation/PromptPay2.png" height={0} width={0} sizes="100%" alt="" unoptimized
+                                        <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/confirmation/PromptPay2.png`} height={0} width={0} sizes="100%" alt="" unoptimized
                                                className="w-[50%]"
                                         />
-                                        <Image src="https://storage.comcamp.io/web-assets/result/confirmation/500Baht2.png" height={0} width={0} sizes="100%" alt="" unoptimized
+                                        <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/confirmation/500Baht2.png`} height={0} width={0} sizes="100%" alt="" unoptimized
                                                className="w-[90%]"
                                         />
                                     </div>
@@ -632,7 +632,7 @@ export default function resultPage() {
                 )}
             </AnimatePresence>
 
-            <div id="application-result" className={`overflow-y-hidden pt-21 px-5 md:px-10 overflow-x-hidden w-full bg-cover bg-top bg-[url(https://storage.comcamp.io/web-assets/result/background.webp)] top-0 left-0 min-h-screen`}>
+            <div id="application-result" className={`overflow-y-hidden pt-21 px-5 md:px-10 overflow-x-hidden w-full bg-cover bg-top top-0 left-0 min-h-screen`} style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/background.webp)` }}>
                 <div className="absolute w-screen overflow-x-clip left-0">
                     <div className="-top-5 left-15 w-full absolute flex flex-row justify-center z-10">
                         <div className="relative w-4xl bg-red-500">
@@ -789,13 +789,13 @@ export default function resultPage() {
                                                     <div className="absolute w-full h-full  flex flex-col items-center justify-center">
                                                         <div className="relative w-full rotate-4 flex-row justify-center items-center sm:flex hidden">
                                                             <CountdownLabel status={statusShowResult} />
-                                                            <Image src="https://storage.comcamp.io/web-assets/result/TimerBG.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                                                            <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/TimerBG.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                                                                    className="w-full scale-160"
                                                             />
                                                         </div>
                                                         <div className="relative w-full rotate-4 flex flex-row justify-center items-center sm:hidden">
                                                             <CountdownLabel status={statusShowResult} />
-                                                            <Image src="https://storage.comcamp.io/web-assets/result/TimerBG_md.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                                                            <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/TimerBG_md.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                                                                    className="w-full scale-150"
                                                             />
                                                         </div>
@@ -858,7 +858,7 @@ export default function resultPage() {
                                                 <div className="absolute inset-0 overflow-hidden flex flex-col items-center justify-center">
                                                     <div className="relative w-full rotate-4 flex flex-row justify-center items-center">
                                                         <CountdownLabel status={statusShowResult} />
-                                                        <Image src="https://storage.comcamp.io/web-assets/result/TimerBG.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                                                        <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/TimerBG.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                                                             className="w-full scale-145"
                                                         />
                                                     </div>
@@ -937,7 +937,7 @@ export default function resultPage() {
 
                 <div className="relative flex flex-row justify-center">
                     <div className="relative h-[250px] w-4xl ">
-                        <Image src="https://storage.comcamp.io/web-assets/result/carrot.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                        <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/carrot.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                                className="absolute md:scale-100 scale-200 w-[1000px] -left-[150px] md:-left-[500px] -rotate-42 md:rotate-0 md:-translate-y-25"
                         />
                     </div>

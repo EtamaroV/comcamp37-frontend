@@ -17,11 +17,11 @@ export const ConfirmationCard: React.FC<ConfirmationCardProps> = ({
     return (
         <div className={`absolute md:relative min-w-3xl h-full md:h-auto md:w-full md:max-w-4xl overflow-hidden aspect-[1315/1745] ${className}`}>
             { blur ? (
-                <Image src="https://storage.comcamp.io/web-assets/result/paperblur.webp" height={0} width={0} sizes="100%" alt="" unoptimized loading="eager"
+                <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/paperblur.webp`} height={0} width={0} sizes="100%" alt="" unoptimized loading="eager"
                        className="absolute inset-0 w-full h-full"
                 />
             ) : (
-                <Image src="https://storage.comcamp.io/web-assets/result/paper.webp" height={0} width={0} sizes="100%" alt="" unoptimized loading="eager"
+                <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/paper.webp`} height={0} width={0} sizes="100%" alt="" unoptimized loading="eager"
                        className="absolute inset-0 w-full h-full"
                 />
             )}

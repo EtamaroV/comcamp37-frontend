@@ -172,7 +172,7 @@ function NoApp() {
                         <img
                             data-clarity-mask="true"
 
-                            src={user?.image || "https://storage.comcamp.io/web-assets/gooseNick.png"}
+                            src={user?.image || `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/gooseNick.png`}
                             alt=""
                             className="w-full h-full rounded-full object-cover bg-twilight-indigo-700 border-4 border-twilight-indigo-700"
                         />

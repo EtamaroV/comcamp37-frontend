@@ -194,7 +194,8 @@ const statusConfig = {
         imgClass: 'scale-150',
         imgBackDropClass: 'hidden',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_result.webp`,
-        cardClass: "bg-cover bg-top bg-[url(https://storage.comcamp.io/web-assets/result/background.webp)]",
+        cardClass: "bg-cover bg-top",
+        cardBgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/background.webp`,
         textTitle: "drop-shadow drop-shadow-black/35",
         textDescription: "drop-shadow drop-shadow-black/40 font-bold",
 
@@ -210,7 +211,8 @@ const statusConfig = {
         imgClass: 'scale-150',
         imgBackDropClass: 'hidden',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_result.webp`,
-        cardClass: "bg-cover bg-top bg-[url(https://storage.comcamp.io/web-assets/result/background.webp)]",
+        cardClass: "bg-cover bg-top",
+        cardBgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/result/background.webp`,
         textTitle: "drop-shadow drop-shadow-black/35",
         textDescription: "drop-shadow drop-shadow-black/40 font-bold",
 
@@ -810,8 +812,8 @@ ${SendToStaffAdditionalInfo.trim() || "-"}`;
                             data-clarity-mask="true"
                             onClick={handleMultiClick}
 
-                            src={studentFaceImage || user?.image || "https://storage.comcamp.io/web-assets/gooseNick.png"}
-                            onError={(e) => { e.currentTarget.src = "https://storage.comcamp.io/web-assets/gooseNick.png"; }}
+                            src={studentFaceImage || user?.image || `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/gooseNick.png`}
+                            onError={(e) => { e.currentTarget.src = `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/gooseNick.png`; }}
                             alt=""
                             className={`select-none relative z-10 w-full h-full bg-twilight-indigo-700 border-white border-5 rounded-full object-cover object-top`}
                         />
@@ -860,7 +862,7 @@ ${SendToStaffAdditionalInfo.trim() || "-"}`;
                 }} loading={isSubmitLoading}></ApplicationCard>
 
                 <div className="hidden md:flex flex-row gap-x-10 col-span-3 row-span-1 bg-twilight-indigo-900 rounded-xl shadow-sm py-1.5 justify-center align-middle items-center overflow-hidden drop-shadow-xl drop-shadow-black/20">
-                    <Image src="https://storage.comcamp.io/web-assets/UnderConstruction.webp" height={0} width={0} sizes="100%" alt="" unoptimized
+                    <Image src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/UnderConstruction.webp`} height={0} width={0} sizes="100%" alt="" unoptimized
                         className="w-full"
                     />
                 </div>

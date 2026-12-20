@@ -91,6 +91,8 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     console.log(searchParams)
     const title = fixThaiLayout(searchParams.get('name') ?? "")
+    const staticAssetsBase = (process.env.NEXT_PUBLIC_STATIC_ASSETS_URL || '').replace(/\/+$/, '');
+    const bgImageUrl = new URL(`${staticAssetsBase}/result/storyTemplate.png`, req.url).toString();
 
     return new ImageResponse(
         (
@@ -101,7 +103,7 @@ export async function GET(req: NextRequest) {
                     width: '100%',
                     position: 'relative',
                     backgroundColor: 'white',
-                    backgroundImage: 'url(https://storage.comcamp.io/web-assets/result/storyTemplate.png)',
+                    backgroundImage: `url(${bgImageUrl})`,
                     fontFamily: 'NotoSansThai',
                 }}
             >

@@ -59,6 +59,10 @@ function AboutSection() {
 
             <div
                 className="hidden md:block absolute -top-70 left-0 w-full h-full md:w-1/2 mask-svg-tl pointer-events-none"
+                style={{
+                    WebkitMaskImage: `url('${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/Landing/mask-top-left.svg')`,
+                    maskImage: `url('${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/Landing/mask-top-left.svg')`,
+                }}
                 aria-hidden="true"
             >
                 <div className="absolute -inset-[50%] bg-dots -rotate-[15deg]" />
@@ -66,6 +70,10 @@ function AboutSection() {
 
             <div
                 className="hidden md:block  absolute -bottom-30 right-0 w-full h-full md:w-1/2 mask-svg-br pointer-events-none"
+                style={{
+                    WebkitMaskImage: `url('${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/Landing/mask-bottom-right.svg')`,
+                    maskImage: `url('${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/Landing/mask-bottom-right.svg')`,
+                }}
                 aria-hidden="true"
             >
                 <div className="absolute -inset-[50%] bg-dots -rotate-[15deg]" />

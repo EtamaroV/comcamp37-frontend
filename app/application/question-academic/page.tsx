@@ -82,7 +82,7 @@ const questions = [
                         </p>
 
                         <img 
-                            src="https://storage.comcamp.io/web-assets/exam/robotA.png" 
+                            src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/exam/robotA.png`} 
                             className='w-full aspect-square object-cover rounded-md mt-2' 
                             alt="Robot A"
                         />
@@ -96,7 +96,7 @@ const questions = [
                             Code name: ราชาปีศาจหุ่นยนต์ผู้ซึ่งทำลายล้างทุกสิ่งผู้ที่ปกครองทุกอย่างผู้ที่เกิดมาเพื่อสร้างความโกลาหลแก่โลกใบนี้
                         </p>
                         <img 
-                            src="https://storage.comcamp.io/web-assets/exam/robotB.png" 
+                            src={`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/exam/robotB.png`} 
                             className='w-full aspect-square object-cover rounded-md mt-2' 
                             alt="Robot B"
                         />
