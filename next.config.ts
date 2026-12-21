@@ -21,6 +21,22 @@ const nextConfig: NextConfig = {
             ? { exclude: ['error', 'warn'] }
             : false,
     },
+    async headers() {
+        if (process.env.NEXT_PUBLIC_MOCK_MODE !== "true") {
+            return [];
+        }
+        return [
+            {
+                source: "/:path*",
+                headers: [
+                    {
+                        key: "X-Robots-Tag",
+                        value: "noindex, nofollow, noarchive, nosnippet, noimageindex",
+                    },
+                ],
+            },
+        ];
+    },
 };
 
 export default nextConfig;

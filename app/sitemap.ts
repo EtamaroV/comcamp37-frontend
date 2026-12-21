@@ -1,6 +1,11 @@
 import { MetadataRoute } from 'next'
+import { isMockMode } from '@/lib/mock-config'
 
 export default function sitemap(): MetadataRoute.Sitemap {
+    if (isMockMode) {
+        return []
+    }
+
     const baseUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
     // 1. หน้าที่เรากำหนดเอง (Manual)

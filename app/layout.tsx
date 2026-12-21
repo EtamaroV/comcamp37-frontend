@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/sonner"
 import MicrosoftClarity from "@/app/metrics/MicrosoftClarity";
 import {UserProvider} from "@/contexts/UserContext";
 import {MockProvider} from "@/contexts/MockContext";
+import {isMockMode} from "@/lib/mock-config";
 import {MockFloatingMenu} from "@/components/mock/MockFloatingMenu";
 import {headers} from "next/headers";
 
@@ -56,6 +57,21 @@ export const metadata: Metadata = {
         template: '%s | ComCamp 37',
         default: 'ComCamp 37',
     },
+    ...(isMockMode && {
+        robots: {
+            index: false,
+            follow: false,
+            nocache: true,
+            googleBot: {
+                index: false,
+                follow: false,
+                noimageindex: true,
+                'max-video-preview': -1,
+                'max-image-preview': 'none',
+                'max-snippet': -1,
+            },
+        },
+    }),
     appleWebApp: {
         capable: true,
         statusBarStyle: 'black-translucent',

@@ -1,6 +1,16 @@
 import { MetadataRoute } from 'next'
+import { isMockMode } from '@/lib/mock-config'
 
 export default function robots(): MetadataRoute.Robots {
+    if (isMockMode) {
+        return {
+            rules: {
+                userAgent: '*',
+                disallow: '/',
+            },
+        }
+    }
+
     return {
         rules: {
             userAgent: '*',
