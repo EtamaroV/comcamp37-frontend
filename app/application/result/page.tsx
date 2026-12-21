@@ -5,6 +5,8 @@ import Mug from "@/components/result/Mug";
 import ConfirmationCard from "@/components/result/ConfirmationCard";
 import Image from "next/image";
 import {useStudent} from "@/contexts/StudentContext";
+import {useMock} from "@/contexts/MockContext";
+import {isMockMode} from "@/lib/mock-config";
 import Stamp from "@/components/result/Stamp";
 import axios from "axios";
 import { motion, AnimatePresence } from "motion/react";
@@ -12,8 +14,6 @@ import {Variants} from "motion";
 import {Field, FieldGroup, FieldLabel, FieldSet} from "@/components/ui/field";
 import {Textarea} from "@/components/ui/textarea";
 import {Button} from "@/components/ui/button";
-
-const isMockMode = process.env.NEXT_PUBLIC_USE_MOCK === "true";
 
 import { z } from "zod";
 import {toast} from "sonner";
@@ -215,6 +215,7 @@ const CountdownLabel: React.FC<CountdownLabelProps> = ({ status }) => {
 
 export default function resultPage() {
     const { applicationId, studentInfo, ApplicationStatus, refreshApplication } = useStudent();
+    const mock = useMock();
 
     const [statusResult, setStatus] = useState<ResultStatus>("waiting_for_announcement");
     const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -233,9 +234,13 @@ export default function resultPage() {
 
     const fetchData = useCallback(async () => {
 
-        if (isMockMode) {
-            setStatus("pass");
-            setIsLoading(false)
+        if (isMockMode && mock) {
+            if (!statusShowResult.isExpired) {
+                setStatus("waiting_for_announcement");
+            } else {
+                setStatus(ApplicationStatus?.std_application_result || "waiting_for_announcement");
+            }
+            setIsLoading(false);
             return;
         }
 
@@ -256,7 +261,7 @@ export default function resultPage() {
         } finally {
 
         }
-    }, [ApplicationStatus]);
+    }, [ApplicationStatus, applicationId, mock, statusShowResult.isExpired]);
 
     useEffect(() => {
         fetchData();
@@ -335,6 +340,18 @@ export default function resultPage() {
         isSubmittingRef.current = true;
         setIsSendingDeclineReason(true);
         try {
+            if (isMockMode && mock) {
+                await mock.waitMockDelay();
+                mock.updateApplicationStatus({
+                    std_application_confirm: false,
+                    std_application_abort_reason: reason,
+                });
+                setOpenDeclineModal(false);
+                setDeclineReason("");
+                toast.success("สละสิทธิ์เรียบร้อยแล้ว (Mock)");
+                return;
+            }
+
             await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/confirmation`,
                 {
                     application_id: applicationId,
@@ -351,6 +368,7 @@ export default function resultPage() {
                 description: error.response?.data?.message || "เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์",
             });
         } finally {
+            isSubmittingRef.current = false;
             setIsSendingDeclineReason(false);
         }
     };

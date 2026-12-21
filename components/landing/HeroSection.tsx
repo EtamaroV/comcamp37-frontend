@@ -10,6 +10,8 @@ import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
 import {faRotateRight} from "@fortawesome/free-solid-svg-icons";
 import {router} from "next/client";
 import {useRouter} from "next/navigation";
+import { useMockClock } from "@/contexts/MockContext";
+import { isMockMode } from "@/lib/mock-config";
 
 const itemVariants:Variants = {
     hidden: {
@@ -43,6 +45,7 @@ const bgVariant:Variants = {
 
 function HeroSection() {
     const router = useRouter();
+    const { getNow, clockVersion } = useMockClock();
     const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
     const [isRegistrationEnd, setIsRegistrationEnd] = useState(false);
 
@@ -51,16 +54,16 @@ function HeroSection() {
 
     useEffect(() => {
         const checkTime = () => {
-            const now = new Date();
+            const now = getNow();
             setIsRegistrationOpen(now >= REGISTRATION_START_DATE);
             setIsRegistrationEnd(now >= REGISTRATION_END_DATE);
         };
 
         checkTime();
 
-        const timer = setInterval(checkTime, 60000);
+        const timer = setInterval(checkTime, isMockMode ? 1000 : 60000);
         return () => clearInterval(timer);
-    }, []);
+    }, [clockVersion, getNow]);
     return (
         <div className="relative flex min-h-screen w-full flex-col items-center justify-center -mt-8 md:mt-0">
             <div className="w-full flex flex-col items-center justify-center align-middle gap-3 z-10 md:pt-20">

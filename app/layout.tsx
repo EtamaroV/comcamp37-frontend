@@ -7,6 +7,8 @@ import {Footer} from "@/components/ui/footer";
 import { Toaster } from "@/components/ui/sonner"
 import MicrosoftClarity from "@/app/metrics/MicrosoftClarity";
 import {UserProvider} from "@/contexts/UserContext";
+import {MockProvider} from "@/contexts/MockContext";
+import {MockFloatingMenu} from "@/components/mock/MockFloatingMenu";
 import {headers} from "next/headers";
 
 const zootopiaFont = localFont({
@@ -66,7 +68,7 @@ export const metadata: Metadata = {
         siteName: 'ComCamp 37',
         images: [
             {
-                url: 'https://storage.comcamp.io/web-assets/og.png',
+                url: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/og.png`,
                 width: 1200,
                 height: 630,
                 alt: 'ComCamp 37',
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
         card: 'summary_large_image',
         title: 'ComCamp 37',
         description: 'ค่ายคอมพิวเตอร์วิศวะบางมด กลับมาแล้ว!',
-        images: ['https://storage.comcamp.io/web-assets/og.png'],
+        images: [`${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/og.png`],
     },
 };
 
@@ -94,6 +96,7 @@ export default function RootLayout({
         <body
             className={`${notoSansThai.variable} ${zootopiaFont.variable} ${baiJamjuree.variable} ${roboto.variable} font-bai_jamjuree antialiased bg-theme-primary dark`} /* bg-[#2D364E] #232C40 */
         >
+        <MockProvider>
         <UserProvider>
             { process.env.NEXT_PUBLIC_IS_COMINGSOON  == 'false' && (<Navbar/>)}
 
@@ -101,6 +104,8 @@ export default function RootLayout({
         </UserProvider>
         <MicrosoftClarity/>
         <Toaster />
+        <MockFloatingMenu />
+        </MockProvider>
         </body>
         </html>
     );

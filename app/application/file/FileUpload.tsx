@@ -18,6 +18,9 @@ import {
     faSpinner
 } from '@fortawesome/free-solid-svg-icons';
 import { cn } from "@/lib/utils";
+import { isMockMode } from "@/lib/mock-config";
+import { useMock } from "@/contexts/MockContext";
+import { MockFileType } from "@/mock/MockData";
 
 interface FileUploadProps {
     name?: string;
@@ -47,26 +50,26 @@ interface FileUploadProps {
 }
 
 const FileUpload: React.FC<FileUploadProps> = ({
-                                                   name,
-                                                   accept = "image/*",
-                                                   maxSizeMB = 5,
-                                                   url,            // สำหรับ Upload
-                                                   fetchUrl,       // สำหรับ Download (GET)
-                                                   fieldName = "file",
-                                                   headers = {},
-                                                   withCredentials = true,
-                                                   additionalData = {},
-                                                   initialFileName = "ไฟล์เดิม",
-                                                   onChange,
-                                                   onUploadSuccess,
-                                                   onUploadError,
-                                                   onRemove,
-                                                   label = "อัปโหลดไฟล์",
-                                                   description = "ลากและวาง หรือ คลิกตรงนี้เพื่ออัปโหลดไฟล์",
-                                                   className,
-                                                   height = "h-90",
-                                                   uploadIcon = faCloudUploadAlt
-                                               }) => {
+    name,
+    accept = "image/*",
+    maxSizeMB = 5,
+    url,            // สำหรับ Upload
+    fetchUrl,       // สำหรับ Download (GET)
+    fieldName = "file",
+    headers = {},
+    withCredentials = true,
+    additionalData = {},
+    initialFileName = "ไฟล์เดิม",
+    onChange,
+    onUploadSuccess,
+    onUploadError,
+    onRemove,
+    label = "อัปโหลดไฟล์",
+    description = "ลากและวาง หรือ คลิกตรงนี้เพื่ออัปโหลดไฟล์",
+    className,
+    height = "h-90",
+    uploadIcon = faCloudUploadAlt
+}) => {
     const [file, setFile] = useState<File | null>(null);
     const [isPDF, setIsPDF] = useState<boolean | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -80,9 +83,27 @@ const FileUpload: React.FC<FileUploadProps> = ({
     const [error, setError] = useState<string | null>(null);
 
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const mock = useMock();
+    const mockFileType = additionalData?.type as MockFileType | undefined;
 
     // 1. Effect: ดึงไฟล์เก่าจาก fetchUrl เมื่อ Component โหลด หรือ fetchUrl เปลี่ยน
     useEffect(() => {
+        if (isMockMode) {
+            if (mock && mockFileType) {
+                const record = mock.state.files[mockFileType];
+                if (record) {
+                    setIsPDF(record.file_originalname.toLowerCase().includes('.pdf'));
+                    setPreviewUrl(record.file_url);
+                } else {
+                    setFile(null);
+                    setIsPDF(null);
+                    setPreviewUrl(null);
+                }
+            }
+            setIsFetching(false);
+            return;
+        }
+
         // ถ้ามีไฟล์ใหม่อยู่แล้ว หรือไม่มี URL ให้ดึง หรือมี preview อยู่แล้ว(จากการเลือกไฟล์) -> ไม่ต้องทำ
         if (!fetchUrl || file) return;
 
@@ -120,7 +141,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
             }
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [fetchUrl]);
+    }, [fetchUrl, mockFileType, mock?.state.files]);
 
     // 2. Effect: สร้าง Preview เมื่อเลือกไฟล์ใหม่จากเครื่อง
     //useEffect(() => {
@@ -171,6 +192,44 @@ const FileUpload: React.FC<FileUploadProps> = ({
             formData.append(key, value);
         });
 
+        if (isMockMode) {
+            if (!mock || !mockFileType) {
+                setIsUploading(false);
+                return;
+            }
+            try {
+                setProgress(30);
+                await new Promise((r) => setTimeout(r, 80));
+                setProgress(70);
+                await mock.waitMockDelay();
+                const objectUrl = URL.createObjectURL(selectedFile);
+                setProgress(100);
+                mock.setMockFile(mockFileType, {
+                    file_url: objectUrl,
+                    file_originalname: selectedFile.name,
+                });
+                setIsPDF(selectedFile.name.toLowerCase().includes('.pdf'));
+                setPreviewUrl(objectUrl);
+                setFile(selectedFile);
+                if (onChange) onChange(selectedFile);
+                if (onUploadSuccess) {
+                    onUploadSuccess({
+                        file_url: objectUrl,
+                        file_originalname: selectedFile.name,
+                    });
+                }
+            } catch (err: any) {
+                const errorMessage = err.response?.data?.message || err.message || "การอัปโหลดล้มเหลว";
+                setError(errorMessage);
+                setFile(null);
+                setPreviewUrl(null);
+                if (onUploadError) onUploadError(err);
+            } finally {
+                setIsUploading(false);
+            }
+            return;
+        }
+
         try {
             const response: AxiosResponse = await axios.post(url, formData, {
                 withCredentials: withCredentials,
@@ -209,7 +268,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
         }
     };
 
-    const displayAccept:string = accept.split(',').map(item => {
+    const displayAccept: string = accept.split(',').map(item => {
         const type = item.trim();
         if (type === 'image/*') return 'รูปภาพทุกชนิด';
         if (type === '.pdf') return 'PDF';
@@ -297,8 +356,8 @@ const FileUpload: React.FC<FileUploadProps> = ({
                             <FontAwesomeIcon icon={faSpinner} spin className="text-4xl text-primary" />
                             {isUploading && ( // แสดง % เฉพาะตอน Upload
                                 <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[10px] font-bold text-white">
-                                     {progress}%
-                                 </span>
+                                    {progress}%
+                                </span>
                             )}
                         </div>
                         <p className="text-sm font-medium text-twilight-indigo-300 mb-2">
@@ -359,7 +418,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
                         </div>
 
                         <div className="flex-1 min-h-0 bg-twilight-indigo-900/50 flex items-center justify-center relative overflow-hidden">
-                            { isDragging &&
+                            {isDragging &&
                                 (
                                     <div className="absolute w-full h-full backdrop-blur-xl backdrop-brightness-50 flex flex-col justify-center items-center font-semibold text-white text-sm">
                                         <div>วางตรงนี้เพื่อเปลี่ยนไฟล์ใหม่</div>

@@ -2,11 +2,10 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useUser } from "./UserContext";
+import { useMock } from "./MockContext";
 import axios from "axios";
 
-import { mockStudentApplication } from "@/mock/MockData";
-
-const isMockMode = process.env.NEXT_PUBLIC_USE_MOCK === "true";
+import { isMockMode } from "@/lib/mock-config";
 
 // 1. กำหนด Type ของ Status ให้ตรงกับ Database/API
 export interface StudentStatus {
@@ -25,8 +24,8 @@ export interface ApplicationStatus {
     std_application_id: string;
     std_application_submit: boolean;
     std_application_confirm: boolean;
-    std_application_abort_reason: null;
-    std_application_pass: false;
+    std_application_abort_reason: string | null;
+    std_application_pass: boolean;
     std_application_result: resultStatus;
 }
 
@@ -117,6 +116,7 @@ const StudentContext = createContext<StudentContextType | undefined>(undefined);
 
 export const StudentProvider = ({ children }: { children: ReactNode }) => {
     const { user } = useUser();
+    const mock = useMock();
 
     // แยก State เก็บ ID และ Status
     const [applicationId, setApplicationId] = useState<string | null>(null);
@@ -134,141 +134,212 @@ export const StudentProvider = ({ children }: { children: ReactNode }) => {
 
     // ฟังก์ชันดึงข้อมูล (GET)
     const fetchApplication = async () => {
-        if (!user && !isMockMode) { // ถ้า Mock อยู่ ไม่ต้องรอ user ก็ได้
-            setIsLoadingApp(true);
-            return;
-        }
-
-        try {
-            let res;
             if (isMockMode) {
-                // --- จังหวะ Mock ---
-                console.log("🛠️ StudentContext: Using Mock Data");
-                await new Promise(resolve => setTimeout(resolve, Number(process.env.NEXT_PUBLIC_MOCK_LOADINGTIME) || 0)); // จำลองดีเลย์
-                res = { data :mockStudentApplication };
-            } else {
-                res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/student/application`, { withCredentials: true });
+                if (!mock) {
+                    setIsLoadingApp(false);
+                    return;
+                }
+                setIsLoadingApp(true);
+                try {
+                    await new Promise(resolve => setTimeout(resolve, mock.state.loadingDelayMs || 0));
+                    if (mock.state.hasApplication) {
+                        const appData = mock.state.application;
+                        setApplicationId(appData.std_application_id);
+                        setStatus(appData.std_status);
+                        setAppStatus(appData);
+                        setStdInfo(appData.std_info);
+                        setRegisAns(appData.std_regis_question);
+                        setAcademicAns(appData.std_academic_question);
+                        setAcademicChaosAns(appData.std_academic_chaos_question);
+                        setFaceImage(mock.state.files.file_face?.file_url || null);
+                    } else {
+                        setApplicationId(null);
+                        setStatus(null);
+                        setAppStatus(null);
+                        setStdInfo(null);
+                        setRegisAns(null);
+                        setAcademicAns(null);
+                        setAcademicChaosAns(null);
+                        setFaceImage(null);
+                    }
+                } finally {
+                    setIsLoadingApp(false);
+                }
+                return;
             }
 
-            if (res.data && res.data.length > 0) {
-                const appData = res.data[0];
-                setApplicationId(appData.std_application_id);
-                setStatus(appData.std_status);
-                setAppStatus(appData);
-                setStdInfo(appData.std_info);
-
-                setRegisAns(appData.std_regis_question);
-                setAcademicAns(appData.std_academic_question);
-                setAcademicChaosAns(appData.std_academic_chaos_question);
-
-                await fetchFaceImage(appData.std_application_id);
-            } else {
-                setApplicationId(null);
-                setStatus(null);
-                setAppStatus(null);
-                setStdInfo(null);
-                setRegisAns(null);
-                setAcademicAns(null);
-                setAcademicChaosAns(null);
+            if (!user) {
+                setIsLoadingApp(true);
+                return;
             }
-            setIsLoadingApp(false);
 
-        } catch (error:any) {
-            console.error("Failed to fetch application:", error);
-            if (error.response && error.response.status === 404) {
-                setApplicationId(null);
-                setStatus(null);
-                setAppStatus(null);
-                setStdInfo(null);
-                setRegisAns(null);
-                setAcademicAns(null);
-                setAcademicChaosAns(null);
+            try {
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/student/application`, { withCredentials: true });
 
+                if (res.data && res.data.length > 0) {
+                    const appData = res.data[0];
+                    setApplicationId(appData.std_application_id);
+                    setStatus(appData.std_status);
+                    setAppStatus(appData);
+                    setStdInfo(appData.std_info);
+
+                    setRegisAns(appData.std_regis_question);
+                    setAcademicAns(appData.std_academic_question);
+                    setAcademicChaosAns(appData.std_academic_chaos_question);
+
+                    await fetchFaceImage(appData.std_application_id);
+                } else {
+                    setApplicationId(null);
+                    setStatus(null);
+                    setAppStatus(null);
+                    setStdInfo(null);
+                    setRegisAns(null);
+                    setAcademicAns(null);
+                    setAcademicChaosAns(null);
+                }
                 setIsLoadingApp(false);
-            } else {
-                console.log(`Error ${error.response?.status || 'Unknown'}: กำลังลองใหม่ใน 3 วินาที...`);
-                setTimeout(() => {
-                    fetchApplication();
-                }, 3000);
+
+            } catch (error: any) {
+                console.error("Failed to fetch application:", error);
+                if (error.response && error.response.status === 404) {
+                    setApplicationId(null);
+                    setStatus(null);
+                    setAppStatus(null);
+                    setStdInfo(null);
+                    setRegisAns(null);
+                    setAcademicAns(null);
+                    setAcademicChaosAns(null);
+
+                    setIsLoadingApp(false);
+                } else {
+                    console.log(`Error ${error.response?.status || 'Unknown'}: กำลังลองใหม่ใน 3 วินาที...`);
+                    setTimeout(() => {
+                        fetchApplication();
+                    }, 3000);
+                }
             }
-        }
-    };
+        };
 
-    const fetchFaceImage = async (id:string) => {
+        const fetchFaceImage = async (id: string) => {
+                if (isMockMode) {
+                    setFaceImage(mock?.state.files.file_face?.file_url || null);
+                    return;
+                }
 
-        try {
-            // ไม่ต้อง set loading true ตรงนี้ เพื่อไม่ให้หน้ากระพริบถ้ารีเฟรชเงียบๆ
-            const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/file/${id}/file_face`, { withCredentials: true });
+                try {
+                    // ไม่ต้อง set loading true ตรงนี้ เพื่อไม่ให้หน้ากระพริบถ้ารีเฟรชเงียบๆ
+                    const res = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/file/${id}/file_face`, { withCredentials: true });
 
-            // API Get All return Array [] -> เราเอาตัวแรก
-            console.log(res)
-            if (res.data && res.data.length > 0) {
-                const appData = res.data[0];
-                setFaceImage(appData.file_url)
-            } else {
-                setFaceImage(null)
-            }
-        } catch (error) {
-            console.error("Failed to fetch face image:", error);
-            setFaceImage(null)
-        }
-    };
+                    // API Get All return Array [] -> เราเอาตัวแรก
+                    console.log(res)
+                    if (res.data && res.data.length > 0) {
+                        const appData = res.data[0];
+                        setFaceImage(appData.file_url)
+                    } else {
+                        setFaceImage(null)
+                    }
+                } catch (error) {
+                    console.error("Failed to fetch face image:", error);
+                    setFaceImage(null)
+                }
+            };
 
-    // เรียกดึงข้อมูลเมื่อ User Login เข้ามา
-    useEffect(() => {
-        fetchApplication();
-    }, [user]);
+            // เรียกดึงข้อมูลเมื่อ User Login เข้ามา
+            useEffect(() => {
+                if (isMockMode) return;
+                fetchApplication();
+            }, [user]);
 
-    // ฟังก์ชันสร้างใบสมัคร (POST)
-    const createApplication = async () => {
-        try {
-            setIsLoadingApp(true);
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/student/application/create`, {}, { withCredentials: true });
+            // ฟังก์ชันสร้างใบสมัคร (POST)
+            const createApplication = async () => {
+                    if (isMockMode) {
+                        if (!mock) return;
+                        setIsLoadingApp(true);
+                        try {
+                            await mock.waitMockDelay();
+                            mock.createMockApplication();
+                        } finally {
+                            setIsLoadingApp(false);
+                        }
+                        return;
+                    }
 
-            // API Create return Object {} (ไม่ใช่ Array)
-            const newApp = res.data;
+                    try {
+                        setIsLoadingApp(true);
+                        const res = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/student/application/create`, {}, { withCredentials: true });
 
-            if (newApp) {
-                setApplicationId(newApp.std_application_id);
-                setStatus(newApp.std_status);
-                setAppStatus(newApp);
-                setStdInfo(newApp.std_info);
-                setRegisAns(newApp.std_regis_question)
-                setAcademicAns(newApp.std_academic_question)
-                setAcademicChaosAns(newApp.std_academic_chaos_question)
-                setFaceImage(null)
-                console.log("Application Created:", newApp);
-            }
-        } catch (error) {
-            console.error("Error creating application:", error);
-            throw error; // โยน error ออกไปเผื่อ UI อยากแสดง Alert
-        } finally {
-            setIsLoadingApp(false);
-        }
-    };
+                        // API Create return Object {} (ไม่ใช่ Array)
+                        const newApp = res.data;
 
-    const value = {
-        applicationId,
-        studentStatus: status,
-        ApplicationStatus: appStatus,
-        studentInfo: stdInfo,
-        studentRegisAnswer: regisAns,
-        studentAcademicAnswer: academicAns,
-        studentAcademicChaosAnswer: academicChaosAns,
-        studentFaceImage: faceImage,
-        isLoadingApp,
-        createApplication,
-        hasApplication: !!applicationId, // เช็คว่ามี ID หรือไม่
-        refreshApplication: fetchApplication, // ส่งออกไปให้หน้าอื่นใช้ (เช่น หลังอัปโหลดไฟล์เสร็จ)
-    };
+                        if (newApp) {
+                            setApplicationId(newApp.std_application_id);
+                            setStatus(newApp.std_status);
+                            setAppStatus(newApp);
+                            setStdInfo(newApp.std_info);
+                            setRegisAns(newApp.std_regis_question)
+                            setAcademicAns(newApp.std_academic_question)
+                            setAcademicChaosAns(newApp.std_academic_chaos_question)
+                            setFaceImage(null)
+                            console.log("Application Created:", newApp);
+                        }
+                    } catch (error) {
+                        console.error("Error creating application:", error);
+                        throw error; // โยน error ออกไปเผื่อ UI อยากแสดง Alert
+                    } finally {
+                        setIsLoadingApp(false);
+                    }
+                };
 
-    return <StudentContext.Provider value={value}>{children}</StudentContext.Provider>;
-};
+                const value: StudentContextType = isMockMode && mock ? (
+                    mock.state.hasApplication ? {
+                        applicationId: mock.state.application.std_application_id,
+                        studentStatus: mock.state.application.std_status,
+                        ApplicationStatus: mock.state.application,
+                        studentInfo: mock.state.application.std_info,
+                        studentRegisAnswer: mock.state.application.std_regis_question,
+                        studentAcademicAnswer: mock.state.application.std_academic_question,
+                        studentAcademicChaosAnswer: mock.state.application.std_academic_chaos_question,
+                        studentFaceImage: mock.state.files.file_face?.file_url || null,
+                        isLoadingApp: !mock.isHydrated,
+                        createApplication,
+                        hasApplication: true,
+                        refreshApplication: fetchApplication,
+                    } : {
+                        applicationId: null,
+                        studentStatus: null,
+                        ApplicationStatus: null,
+                        studentInfo: null,
+                        studentRegisAnswer: null,
+                        studentAcademicAnswer: null,
+                        studentAcademicChaosAnswer: null,
+                        studentFaceImage: null,
+                        isLoadingApp: !mock.isHydrated,
+                        createApplication,
+                        hasApplication: false,
+                        refreshApplication: fetchApplication,
+                    }
+                ) : {
+                    applicationId,
+                    studentStatus: status,
+                    ApplicationStatus: appStatus,
+                    studentInfo: stdInfo,
+                    studentRegisAnswer: regisAns,
+                    studentAcademicAnswer: academicAns,
+                    studentAcademicChaosAnswer: academicChaosAns,
+                    studentFaceImage: faceImage,
+                    isLoadingApp,
+                    createApplication,
+                    hasApplication: !!applicationId, // เช็คว่ามี ID หรือไม่
+                    refreshApplication: fetchApplication, // ส่งออกไปให้หน้าอื่นใช้ (เช่น หลังอัปโหลดไฟล์เสร็จ)
+                };
 
-export const useStudent = () => {
-    const context = useContext(StudentContext);
-    if (context === undefined) {
-        throw new Error("useStudent must be used within a StudentProvider");
-    }
-    return context;
-};
+                return <StudentContext.Provider value={value}>{children}</StudentContext.Provider>;
+            };
+
+            export const useStudent = () => {
+                const context = useContext(StudentContext);
+                if (context === undefined) {
+                    throw new Error("useStudent must be used within a StudentProvider");
+                }
+                return context;
+            };

@@ -1,0 +1,15 @@
+export const isMockMode = process.env.NEXT_PUBLIC_MOCK_MODE === "true";
+
+export const MOCK_TIME_START_REGIS =
+    process.env.NEXT_PUBLIC_TIME_START_REGIS || "2026-02-23T00:00:00+07:00";
+
+export const MOCK_TIME_END_REGIS =
+    process.env.NEXT_PUBLIC_TIME_END_REGIS || "2026-03-10T23:59:59+07:00";
+
+export const MOCK_TIME_SHOW_PRERESULT =
+    process.env.NEXT_PUBLIC_TIME_SHOW_PRERESULT || "2026-03-19T00:00:00+07:00";
+
+export const MOCK_TIME_SHOW_RESULT =
+    process.env.NEXT_PUBLIC_TIME_SHOW_RESULT || "2026-03-21T00:00:00+07:00";
+
+export const MOCK_TIME_CAMP_START = "2026-04-08T09:00:00+07:00";

@@ -189,8 +189,6 @@
 
     /* Mask สำหรับมุมซ้ายบน */
     .mask-svg-tl {
-        -webkit-mask-image: url('https://storage.comcamp.io/web-assets/Landing/mask-top-left.svg');
-        mask-image: url('https://storage.comcamp.io/web-assets/Landing/mask-top-left.svg');
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
         -webkit-mask-position: top left;
@@ -202,8 +200,6 @@
 
     /* Mask สำหรับมุมขวาล่าง */
     .mask-svg-br {
-        -webkit-mask-image: url('https://storage.comcamp.io/web-assets/Landing/mask-bottom-right.svg');
-        mask-image: url('https://storage.comcamp.io/web-assets/Landing/mask-bottom-right.svg');
         -webkit-mask-repeat: no-repeat;
         mask-repeat: no-repeat;
         -webkit-mask-position: bottom right;

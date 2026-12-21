@@ -12,7 +12,7 @@ declare global {
 export const initializeClarity = () => {
     if (typeof window !== "undefined" && !window.clarity) {
         // สร้างฟังก์ชันพื้นฐานของ Clarity
-        window.clarity = window.clarity || function() {
+        window.clarity = window.clarity || function () {
             (window.clarity.q = window.clarity.q || []).push(arguments);
         };
 

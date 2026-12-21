@@ -16,6 +16,8 @@ import {
 import {HorizontalMissionPath, VerticalMissionPath, Mission} from "@/app/application/MissionPath";
 
 import { useUser } from "@/contexts/UserContext";
+import { useMock } from "@/contexts/MockContext";
+import { isMockMode } from "@/lib/mock-config";
 
 import { useRouter } from "next/navigation";
 import {useStudent} from "@/contexts/StudentContext";
@@ -127,6 +129,7 @@ const statusConfig = {
         imgBackDropClass: 'scale-220',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_incomplete.webp`,
         cardClass: "",
+        cardBgURL: "",
         textTitle: "",
         textDescription: "",
 
@@ -143,6 +146,7 @@ const statusConfig = {
         imgBackDropClass: 'scale-120',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_ready.webp`,
         cardClass: "",
+        cardBgURL: "",
         textTitle: "",
         textDescription: "",
 
@@ -159,6 +163,7 @@ const statusConfig = {
         imgBackDropClass: 'hidden',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_submitted.webp`,
         cardClass: 'bg-[#fee59e]',
+        cardBgURL: "",
         textTitle: 'text-slate-800',
         textDescription: 'text-slate-700',
 
@@ -177,6 +182,7 @@ const statusConfig = {
         imgBackDropClass: 'hidden',
         imgURL: `${process.env.NEXT_PUBLIC_STATIC_ASSETS_URL}/application/state_expired.webp`,
         cardClass: 'bg-[#5f0004]',
+        cardBgURL: "",
         textTitle: "",
         textDescription: "",
 
@@ -227,7 +233,10 @@ function ApplicationCard({ status, loading, onSubmit, setIncompleteError }: Appl
     const current = statusConfig[status];
 
     return (
-        <div className={`hidden md:flex flex-row gap-x-10 col-span-3 row-span-1 ${current.cardClass === "" ? "bg-twilight-indigo-900" : current.cardClass} rounded-xl shadow-sm px-10 py-8 justify-evenly align-middle items-center overflow-clip drop-shadow-xl drop-shadow-black/20`}>
+        <div
+            className={`hidden md:flex flex-row gap-x-10 col-span-3 row-span-1 ${current.cardClass === "" ? "bg-twilight-indigo-900" : current.cardClass} rounded-xl shadow-sm px-10 py-8 justify-evenly align-middle items-center overflow-clip drop-shadow-xl drop-shadow-black/20`}
+            style={current.cardBgURL ? { backgroundImage: `url(${current.cardBgURL})` } : undefined}
+        >
             <div className="relative flex items-center justify-center shrink-0">
                 <Image
                     src={current.imgURL}
@@ -307,7 +316,10 @@ function ApplicationCardMD({ status, loading, onSubmit, setIncompleteError }: Ap
     const current = statusConfig[status];
 
     return (
-        <div className={`flex ${current.cardClass === "" ? "bg-twilight-indigo-900" : current.cardClass} rounded-xl shadow-sm p-6 flex-col items-center gap-y-10 overflow-clip drop-shadow-xl drop-shadow-black/20`}>
+        <div
+            className={`flex ${current.cardClass === "" ? "bg-twilight-indigo-900" : current.cardClass} rounded-xl shadow-sm p-6 flex-col items-center gap-y-10 overflow-clip drop-shadow-xl drop-shadow-black/20`}
+            style={current.cardBgURL ? { backgroundImage: `url(${current.cardBgURL})` } : undefined}
+        >
             <div className="relative flex justify-center shrink-0">
                 <Image
                     src={current.imgURL}
@@ -383,6 +395,7 @@ function ApplicationCardMD({ status, loading, onSubmit, setIncompleteError }: Ap
 
 export default function applicationHome() {
     const { user, isLoading } = useUser();
+    const mock = useMock();
     const router = useRouter();
     const { studentStatus, studentInfo, studentFaceImage, ApplicationStatus, refreshApplication, applicationId } = useStudent();
 
@@ -457,6 +470,14 @@ ${SendToStaffAdditionalInfo.trim() || "-"}`;
                 user_message: SendToStaffAdditionalInfo.trim() || "-"
             };
 
+            if (isMockMode && mock) {
+                await mock.waitMockDelay();
+                toast.success("ส่งข้อมูลให้ทีมงานสำเร็จ (Mock)");
+                setSendToStaffAdditionalInfo("");
+                setSendToStaffOpen(false);
+                return;
+            }
+
             await axios.post(
                 `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/ticket/create`,
                 body,
@@ -518,6 +539,14 @@ ${SendToStaffAdditionalInfo.trim() || "-"}`;
     const handleSubmitApplication = async () => {
         setSubmitLoading(true);
         try {
+            if (isMockMode && mock) {
+                await mock.waitMockDelay();
+                mock.updateApplicationStatus({ std_application_submit: true });
+                toast.success("ส่งเรียบร้อยแล้ว (Mock)");
+                setIsConfirmModalOpen(false);
+                return;
+            }
+
             await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/submit`,
                 {
                     application_id: applicationId,

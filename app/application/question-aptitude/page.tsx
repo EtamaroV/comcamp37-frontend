@@ -7,6 +7,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import { useStudent } from "@/contexts/StudentContext";
+import { useMock } from "@/contexts/MockContext";
+import { isMockMode } from "@/lib/mock-config";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useRouter } from "next/navigation";
@@ -266,6 +268,7 @@ const questions = [
 export default function questionAptitude() {
     const router = useRouter();
     const { applicationId, refreshApplication, studentAcademicChaosAnswer } = useStudent();
+    const mock = useMock();
     const [loading, setLoading] = useState(false);
 
     const [dbData, setDbData] = useState<any>(null);
@@ -360,6 +363,15 @@ export default function questionAptitude() {
         };
         console.log("Submitting Answers:", payload);
         try {
+            if (isMockMode && mock) {
+                await mock.waitMockDelay();
+                mock.updateAptitudeAnswers(payload.answers);
+                localStorage.removeItem("comcamp37_question_aptitude_draft");
+                toast.success("บันทึกคำตอบเรียบร้อยแล้ว (Mock)");
+                router.push("/application");
+                return;
+            }
+
             await axios.post(postURL,
                 payload,
                 { withCredentials: true }

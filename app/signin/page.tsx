@@ -8,12 +8,16 @@ import {Variants} from "motion";
 import {useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import {useUser} from "@/contexts/UserContext";
+import {useMock} from "@/contexts/MockContext";
+import {isMockMode} from "@/lib/mock-config";
+import {toast} from "sonner";
 import {Spinner} from "@/components/ui/spinner";
 import {initializeClarity} from "@/app/metrics/MicrosoftClarity";
 
 export default function SignInPage() {
     const router = useRouter();
     const { user } = useUser()
+    const mock = useMock();
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -22,6 +26,21 @@ export default function SignInPage() {
         if (!(consent === "true")) {
             localStorage.setItem("comcamp37-cookie-consent", "true")
             initializeClarity();
+        }
+
+        if (isMockMode && mock) {
+            try {
+                setIsLoading(true);
+                await mock.waitMockDelay();
+                mock.setLoggedIn(true);
+                toast.success("เข้าสู่ระบบ (Mock Mode)");
+                router.push("/application");
+            } catch (error: any) {
+                toast.error(error?.response?.data?.message || "เข้าสู่ระบบไม่สำเร็จ (Mock Error)");
+            } finally {
+                setIsLoading(false);
+            }
+            return;
         }
 
         try {

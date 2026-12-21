@@ -9,6 +9,8 @@ import {useEffect, useState} from "react";
 import {usePathname, useRouter} from "next/navigation";
 import LoadingScreen from "@/app/application/loading";
 import {StudentProvider, useStudent} from "@/contexts/StudentContext";
+import {useMock, useMockClock} from "@/contexts/MockContext";
+import {isMockMode} from "@/lib/mock-config";
 import { motion } from 'motion/react'
 import {Button} from "@/components/ui/button";
 import * as React from "react";
@@ -16,19 +18,22 @@ import {REGIS_EXPIRED_DATE, useCountdown} from "@/app/application/countdown";
 
 function AuthGate({ children }: { children: React.ReactNode }) {
     const { user, isLoading } = useUser();
-    const { studentStatus } = useStudent();
-    const { } = useStudent();
+    const { studentStatus, isLoadingApp, ApplicationStatus } = useStudent();
+    const mock = useMock();
     const router = useRouter();
     const pathname = usePathname();
-    const { isLoadingApp, ApplicationStatus } = useStudent();
 
     const { isExpired } = useCountdown(REGIS_EXPIRED_DATE);
+    const bypassTime =
+        (isMockMode && mock ? mock.state.bypassRegisterTime : false) ||
+        process.env.NEXT_PUBLIC_BYPASS_REGISTER_TIME === "true";
 
     const [isAuthorized, setIsAuthorized] = useState(false);
 
     const isPublicRoute = pathname === "/signin" || pathname === "/privacy";
 
     useEffect(() => {
+        if (isLoading || (isMockMode && isLoadingApp)) return;
 
         if (!isLoading && !user && !isPublicRoute) {
             router.replace('/signin');
@@ -43,18 +48,28 @@ function AuthGate({ children }: { children: React.ReactNode }) {
             "/application/register"
         ];
 
-        if ((isExpired && restrictedPaths.includes(pathname)) || (ApplicationStatus?.std_application_submit && restrictedPaths.includes(pathname))) {
+        const isRestrictedBlocked =
+            ((isExpired && !bypassTime) || Boolean(ApplicationStatus?.std_application_submit)) &&
+            restrictedPaths.includes(pathname);
+
+        if (isRestrictedBlocked) {
             router.replace('/application');
             return;
         }
 
-        if (!isLoading && (studentStatus?.std_status_info_done == false) && !(pathname == "/application/register")) {
+        if (
+            !isLoading &&
+            studentStatus?.std_status_info_done === false &&
+            pathname !== "/application/register" &&
+            !((isExpired && !bypassTime) || ApplicationStatus?.std_application_submit)
+        ) {
             router.replace('/application/register');
+            return;
         }
 
         setIsAuthorized(true);
 
-    }, [user, isLoading, studentStatus, pathname, isExpired, ApplicationStatus]);
+    }, [user, isLoading, isLoadingApp, studentStatus, pathname, isExpired, bypassTime, ApplicationStatus, isPublicRoute, router]);
 
     if ((isLoading || isLoadingApp || !isAuthorized) && !isPublicRoute) {
         return <LoadingScreen/>;
@@ -134,6 +149,7 @@ export default function RootLayout({
 function NoApp() {
     const { hasApplication, createApplication  } = useStudent();
     const { user, signOut } = useUser();
+    const { getNow, clockVersion } = useMockClock();
     const router = useRouter();
 
     const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
@@ -145,16 +161,16 @@ function NoApp() {
 
     useEffect(() => {
         const checkTime = () => {
-            const now = new Date();
+            const now = getNow();
             setIsRegistrationOpen(now >= REGISTRATION_START_DATE);
             setIsRegistrationEnd(now >= REGISTRATION_END_DATE);
         };
 
         checkTime();
 
-        const timer = setInterval(checkTime, 60000);
+        const timer = setInterval(checkTime, isMockMode ? 1000 : 60000);
         return () => clearInterval(timer);
-    }, []);
+    }, [clockVersion, getNow]);
 
     if ( !hasApplication ) {
     return (

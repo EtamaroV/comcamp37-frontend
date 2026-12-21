@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Step1Schema, Step2Schema, Step3Schema, FormData } from "./schema";
+import { isMockMode } from "@/lib/mock-config";
+import { useMock } from "@/contexts/MockContext";
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -518,7 +520,10 @@ function Step1() {
         if (postal.length === 5) {
             setIsLoading(true);
             try {
-                const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/address?postal=${postal}`);
+                const url = isMockMode
+                    ? `/api/util/address?postal=${encodeURIComponent(postal)}`
+                    : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/address?postal=${postal}`;
+                const res = await fetch(url);
                 const data: AddressResponse[] = await res.json();
 
                 if (!data || data.length === 0) {
@@ -591,7 +596,10 @@ function Step1() {
             const loadSavedAddress = async () => {
                 setIsLoading(true);
                 try {
-                    const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/address?postal=${allData.info_zipcode}`);
+                    const url = isMockMode
+                        ? `/api/util/address?postal=${encodeURIComponent(allData.info_zipcode)}`
+                        : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/address?postal=${allData.info_zipcode}`;
+                    const res = await fetch(url);
                     const data: AddressResponse[] = await res.json();
 
                     if (data && data.length > 0) {
@@ -1719,6 +1727,7 @@ function Step3() {
     const [loading, setLoading] = useState(false);
 
     const { applicationId, isLoadingApp, refreshApplication } = useStudent();
+    const mock = useMock();
     const router = useRouter();
 
     const toBool = (val: boolean | string) => val === "true" || val === true || val === false;
@@ -1796,49 +1805,94 @@ function Step3() {
         setLoading(true);
 
         try {
-            await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/info/${applicationId}`,
-                {
-                    prefix: allData.name_prefix,
-                    first_name: allData.name_first,
-                    last_name: allData.name_last,
-                    nick_name: allData.name_nick,
-                    age: calculateAge(allData.info_dob),
-                    birthdate: format(new Date(allData.info_dob), 'yyyy-MM-dd'),
-                    gender: allData.info_gender,
-                    religion: allData.info_religion,
-                    phone_number: allData.info_phone,
-                    education_level: allData.academic_level,
-                    education_institute: allData.academic_school,
-                    education_plan: allData.academic_program === "อื่น ๆ" ? allData.academic_program_other : allData.academic_program,
-                    grade_gpax: allData.grade_gpax,
-                    grade_math: allData.grade_math,
-                    grade_sci: allData.grade_sci,
-                    grade_eng: allData.grade_eng,
-                    parent_fullname: allData.guardian_name,
-                    parent_relation: allData.guardian_relationship,
-                    parent_phone_number: allData.guardian_phone,
-                    have_participated: toBool(allData.availability_haveAttended),
-                    have_laptop: toBool(allData.availability_laptop),
-                    can_participate_every_day: toBool(allData.availability_attendAllDays),
-                    medical_insurance: allData.health_medicalRights,
-                    chronic_disease: `${allData.health_chronicDiseases} รายละเอียดเพิ่มเติม "${allData.health_more}"` ,
-                    drug_allergy: allData.health_drugAllergies,
-                    food_allergy: allData.health_dietaryRestrictions,
-                    blood_group: allData.health_bloodType,
-                    address: `${allData.info_address} ${allData.info_province === "กรุงเทพมหานคร" ? "แขวง" : "ตำบล"}${allData.info_sub_district} ${allData.info_province === "กรุงเทพมหานคร" ? "เขต" : "อำเภอ"}${allData.info_district} จังหวัด${allData.info_province} ${allData.info_zipcode}`,
+            const payload = {
+                prefix: allData.name_prefix,
+                first_name: allData.name_first,
+                last_name: allData.name_last,
+                nick_name: allData.name_nick,
+                age: calculateAge(allData.info_dob),
+                birthdate: format(new Date(allData.info_dob), 'yyyy-MM-dd'),
+                gender: allData.info_gender,
+                religion: allData.info_religion,
+                phone_number: allData.info_phone,
+                education_level: allData.academic_level,
+                education_institute: allData.academic_school,
+                education_plan: allData.academic_program === "อื่น ๆ" ? allData.academic_program_other : allData.academic_program,
+                grade_gpax: allData.grade_gpax,
+                grade_math: allData.grade_math,
+                grade_sci: allData.grade_sci,
+                grade_eng: allData.grade_eng,
+                parent_fullname: allData.guardian_name,
+                parent_relation: allData.guardian_relationship,
+                parent_phone_number: allData.guardian_phone,
+                have_participated: toBool(allData.availability_haveAttended),
+                have_laptop: toBool(allData.availability_laptop),
+                can_participate_every_day: toBool(allData.availability_attendAllDays),
+                medical_insurance: allData.health_medicalRights,
+                chronic_disease: `${allData.health_chronicDiseases} รายละเอียดเพิ่มเติม "${allData.health_more}"`,
+                drug_allergy: allData.health_drugAllergies,
+                food_allergy: allData.health_dietaryRestrictions,
+                blood_group: allData.health_bloodType,
+                address: `${allData.info_address} ${allData.info_province === "กรุงเทพมหานคร" ? "แขวง" : "ตำบล"}${allData.info_sub_district} ${allData.info_province === "กรุงเทพมหานคร" ? "เขต" : "อำเภอ"}${allData.info_district} จังหวัด${allData.info_province} ${allData.info_zipcode}`,
+                shirt_size: allData.apparel_size,
+                travel_plan: allData.availability_travelPlan,
+                laptop_os: allData.availability_laptop === "false"
+                    ? "ไม่สะดวกนำมา"
+                    : allData.availability_laptopOS === "Linux"
+                        ? `Linux (${allData.availability_laptopOS_other})`
+                        : allData.availability_laptopOS === "อื่น ๆ"
+                            ? `อื่น ๆ: ${allData.availability_laptopOS_other}`
+                            : allData.availability_laptopOS,
+                have_tablet: toBool(allData.availability_tablet),
+                have_mouse: toBool(allData.availability_mouse)
+            };
 
-                    shirt_size: allData.apparel_size,
-                    travel_plan: allData.availability_travelPlan,
-                    laptop_os: allData.availability_laptop === "false"
-                        ? "ไม่สะดวกนำมา"
-                        : allData.availability_laptopOS === "Linux"
-                            ? `Linux (${allData.availability_laptopOS_other})`
-                            : allData.availability_laptopOS === "อื่น ๆ"
-                                ? `อื่น ๆ: ${allData.availability_laptopOS_other}`
-                                : allData.availability_laptopOS,
-                    have_tablet: toBool(allData.availability_tablet),
-                    have_mouse: toBool(allData.availability_mouse)
-                },
+            if (isMockMode && mock) {
+                await mock.waitMockDelay();
+                mock.updateStudentInfo({
+                    std_info_prefix: payload.prefix,
+                    std_info_first_name: payload.first_name,
+                    std_info_last_name: payload.last_name,
+                    std_info_nick_name: payload.nick_name,
+                    std_info_age: payload.age,
+                    std_info_birthdate: payload.birthdate,
+                    std_info_gender: payload.gender,
+                    std_info_religion: payload.religion,
+                    std_info_phone_number: payload.phone_number,
+                    std_info_education_level: payload.education_level,
+                    std_info_education_institute: payload.education_institute,
+                    std_info_education_plan: payload.education_plan,
+                    std_info_grade_gpax: payload.grade_gpax,
+                    std_info_grade_math: payload.grade_math,
+                    std_info_grade_sci: payload.grade_sci,
+                    std_info_grade_eng: payload.grade_eng,
+                    std_info_parent_fullname: payload.parent_fullname,
+                    std_info_parent_relation: payload.parent_relation,
+                    std_info_parent_phone_number: payload.parent_phone_number,
+                    std_info_have_participated: payload.have_participated,
+                    std_info_have_laptop: payload.have_laptop,
+                    std_info_can_participate_every_day: payload.can_participate_every_day,
+                    std_info_medical_insurance: payload.medical_insurance,
+                    std_info_chronic_disease: payload.chronic_disease,
+                    std_info_drug_allergy: payload.drug_allergy,
+                    std_info_food_allergy: payload.food_allergy,
+                    std_info_blood_group: payload.blood_group,
+                    std_info_address: payload.address,
+                    std_info_shirt_size: payload.shirt_size,
+                    std_info_travel_plan: payload.travel_plan,
+                    std_info_laptop_os: payload.laptop_os,
+                    std_info_have_tablet: payload.have_tablet,
+                    std_info_have_mouse: payload.have_mouse,
+                });
+                mock.updateStudentStatus({ std_status_info_done: true });
+                toast.success("บันทึกข้อมูลเรียบร้อยแล้ว (Mock)");
+                localStorage.removeItem("comcamp37_reg_input");
+                router.push("/application");
+                return;
+            }
+
+            await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/application/info/${applicationId}`,
+                payload,
                 { withCredentials: true }
             );
 

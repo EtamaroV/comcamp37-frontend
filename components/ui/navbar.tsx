@@ -7,6 +7,8 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from "motion/react";
 import { useUser } from "@/contexts/UserContext";
+import { useMockClock } from "@/contexts/MockContext";
+import { isMockMode } from "@/lib/mock-config";
 
 function Navbar() {
     const router = useRouter();
@@ -17,6 +19,7 @@ function Navbar() {
     const [isRegistrationEnd, setIsRegistrationEnd] = useState(false);
 
     const { user, signOut } = useUser();
+    const { getNow, clockVersion } = useMockClock();
 
     const REGISTRATION_START_DATE = new Date(process.env.NEXT_PUBLIC_TIME_START_REGIS || "2026-02-23T00:00:00+07:00");
     const REGISTRATION_END_DATE = new Date(process.env.NEXT_PUBLIC_TIME_END_REGIS || "2026-03-10T23:59:59+07:00");
@@ -24,16 +27,16 @@ function Navbar() {
 
     useEffect(() => {
         const checkTime = () => {
-            const now = new Date();
+            const now = getNow();
             setIsRegistrationOpen(now >= REGISTRATION_START_DATE);
             setIsRegistrationEnd(now >= REGISTRATION_END_DATE);
         };
 
         checkTime();
 
-        const timer = setInterval(checkTime, 60000);
+        const timer = setInterval(checkTime, isMockMode ? 1000 : 60000);
         return () => clearInterval(timer);
-    }, []);
+    }, [clockVersion, getNow]);
 
     const isLandingPage = pathname === '/';
     const isResult = pathname === '/application/result';

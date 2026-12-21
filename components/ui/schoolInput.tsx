@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { isMockMode } from "@/lib/mock-config"
 import { Command, CommandGroup, CommandItem, CommandList } from "@/components/ui/command"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
@@ -27,7 +28,10 @@ export const SchoolInput = React.forwardRef<HTMLInputElement, SchoolAutocomplete
             }
             setIsLoading(true)
             try {
-                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/schools?q=${encodeURIComponent(query)}`)
+                const url = isMockMode
+                    ? `/api/util/schools?q=${encodeURIComponent(query)}`
+                    : `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/util/schools?q=${encodeURIComponent(query)}`
+                const response = await fetch(url)
                 const data = await response.json()
                 if (Array.isArray(data)) setSchools(data)
             } catch (error) {

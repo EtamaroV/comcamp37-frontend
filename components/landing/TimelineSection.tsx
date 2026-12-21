@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import * as React from "react";
 import { Variants } from "motion";
+import { useMockClock } from "@/contexts/MockContext";
 
 interface timeline {
     id: number;
@@ -45,8 +46,10 @@ const TIMELINE_DATA:timeline[] = [
 ];
 
 function TimelineSection() {
+    const { getNow, clockVersion } = useMockClock();
     const [progress, setProgress] = React.useState(0);
     const [currentMilestone, setCurrentMilestone] = React.useState(0);
+    const [todayMs, setTodayMs] = React.useState<number>(() => getNow().getTime());
 
     // Desktop Refs
     const checkpointsRef = React.useRef<(HTMLDivElement | null)[]>([]);
@@ -85,7 +88,8 @@ function TimelineSection() {
     // --- Logic คำนวณ Progress ---
     React.useEffect(() => {
         const calculateProgress = () => {
-            const todayMs = new Date().getTime();
+            const nowMs = getNow().getTime();
+            setTodayMs(nowMs);
             let activeIdx = -1;
             let gapProg = 0; // 0 = หยุดที่จุด, >0 = กำลังวิ่งไปจุดหน้า, 1 = ทะลุขอบ
 
@@ -93,7 +97,7 @@ function TimelineSection() {
                 const startMs = new Date(TIMELINE_DATA[i].startDate).getTime();
                 const endMs = new Date(TIMELINE_DATA[i].endDate).getTime();
 
-                if (todayMs < startMs) {
+                if (nowMs < startMs) {
                     if (i === 0) {
                         activeIdx = -1;
                         gapProg = 0;
@@ -101,15 +105,15 @@ function TimelineSection() {
                         activeIdx = i - 1;
                         const prevEndMs = new Date(TIMELINE_DATA[i - 1].endDate).getTime();
                         const gapTotal = startMs - prevEndMs;
-                        const gapElapsed = todayMs - prevEndMs;
+                        const gapElapsed = nowMs - prevEndMs;
                         gapProg = gapTotal > 0 ? gapElapsed / gapTotal : 1;
                     }
                     break;
-                } else if (todayMs >= startMs && todayMs <= endMs) {
+                } else if (nowMs >= startMs && nowMs <= endMs) {
                     activeIdx = i;
                     gapProg = 0;
                     break;
-                } else if (i === TIMELINE_DATA.length - 1 && todayMs > endMs) {
+                } else if (i === TIMELINE_DATA.length - 1 && nowMs > endMs) {
                     activeIdx = i;
                     gapProg = 1;
                 }
@@ -173,7 +177,7 @@ function TimelineSection() {
             clearTimeout(timer);
             window.removeEventListener('resize', calculateProgress);
         };
-    }, []);
+    }, [clockVersion, getNow]);
 
     return (
         <motion.div
@@ -264,7 +268,6 @@ function TimelineSection() {
                     {TIMELINE_DATA.map((item, index) => {
                         const startMs = new Date(item.startDate).getTime();
                         const endMs = new Date(item.endDate).getTime();
-                        const todayMs = new Date().getTime();
 
                         const isCompleted = todayMs > endMs;
                         const isCurrent = todayMs >= startMs && todayMs <= endMs;
@@ -343,7 +346,6 @@ function TimelineSection() {
                     {TIMELINE_DATA.map((item, index) => {
                         const startMs = new Date(item.startDate).getTime();
                         const endMs = new Date(item.endDate).getTime();
-                        const todayMs = new Date().getTime();
 
                         const isCompleted = todayMs > endMs;
                         const isCurrent = todayMs >= startMs && todayMs <= endMs;
