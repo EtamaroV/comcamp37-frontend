@@ -140,7 +140,7 @@ const DEFAULT_MOCK_APPLICATION: MockApplicationData = {
     "created_at": "2026-02-08T20:27:19.167Z",
     "updated_at": "2026-02-21T06:36:53.330Z",
     "std_info": {
-        "std_application_id": "",
+        "std_application_id": "asdasdasd-asdasdasd-asda-sdasd-as-TEST",
         "std_info_prefix": "",
         "std_info_first_name": "ห่านน้อย",
         "std_info_last_name": "คอยรัก",

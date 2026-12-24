@@ -356,6 +356,7 @@ export const MockProvider = ({ children }: { children: React.ReactNode }) => {
                 std_info: {
                     ...prev.application.std_info,
                     ...patch,
+                    std_application_id: prev.application.std_application_id,
                     updated_at: nowIso,
                 },
             },
@@ -584,7 +585,7 @@ export const MockProvider = ({ children }: { children: React.ReactNode }) => {
         });
 
         setState((prev) => {
-            const nowIso = new Date().toISOString();
+            const nowIso = getCurrentTime().toISOString();
             const baseApp: MockApplicationData = {
                 ...prev.application,
                 updated_at: nowIso,
@@ -619,7 +620,10 @@ export const MockProvider = ({ children }: { children: React.ReactNode }) => {
                         ...prev,
                         isLoggedIn: true,
                         hasApplication: false,
-                        application: createEmptyMockApplication(prev.user.id),
+                        application: createEmptyMockApplication(
+                            prev.user.id,
+                            new Date(startMs + 2 * 24 * 60 * 60 * 1000).toISOString()
+                        ),
                         files: createEmptyMockFiles(),
                         ...setTimeFields(startMs + 2 * 24 * 60 * 60 * 1000),
                     };
@@ -783,7 +787,7 @@ export const MockProvider = ({ children }: { children: React.ReactNode }) => {
             }
         });
         setClockVersion((v) => v + 1);
-    }, []);
+    }, [getCurrentTime]);
 
     const setLoadingDelayMs = useCallback((loadingDelayMs: number) => {
         setState((prev) => ({ ...prev, loadingDelayMs: Math.max(0, loadingDelayMs) }));
@@ -804,14 +808,18 @@ export const MockProvider = ({ children }: { children: React.ReactNode }) => {
 
     const startFromScratch = useCallback(() => {
         const startMs = new Date(MOCK_TIME_START_REGIS).getTime();
+        const targetTimeMs = startMs + 2 * 24 * 60 * 60 * 1000;
         const freshState: MockState = {
             isLoggedIn: false,
             user: { ...defaultMockUser },
             hasApplication: false,
-            application: createEmptyMockApplication(defaultMockUser.id),
+            application: createEmptyMockApplication(
+                defaultMockUser.id,
+                new Date(targetTimeMs).toISOString()
+            ),
             files: createEmptyMockFiles(),
             timeMode: "custom",
-            customTimeBaseMs: startMs + 2 * 24 * 60 * 60 * 1000,
+            customTimeBaseMs: targetTimeMs,
             customTimeSetAtMs: Date.now(),
             isTimePaused: false,
             loadingDelayMs: 0,

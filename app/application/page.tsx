@@ -16,7 +16,7 @@ import {
 import {HorizontalMissionPath, VerticalMissionPath, Mission} from "@/app/application/MissionPath";
 
 import { useUser } from "@/contexts/UserContext";
-import { useMock } from "@/contexts/MockContext";
+import { useMock, useMockClock } from "@/contexts/MockContext";
 import { isMockMode } from "@/lib/mock-config";
 
 import { useRouter } from "next/navigation";
@@ -396,6 +396,7 @@ function ApplicationCardMD({ status, loading, onSubmit, setIncompleteError }: Ap
 export default function applicationHome() {
     const { user, isLoading } = useUser();
     const mock = useMock();
+    const { getNow } = useMockClock();
     const router = useRouter();
     const { studentStatus, studentInfo, studentFaceImage, ApplicationStatus, refreshApplication, applicationId } = useStudent();
 
@@ -830,7 +831,7 @@ ${SendToStaffAdditionalInfo.trim() || "-"}`;
                         }}
                         onClick={() => {
                             setCopyModalOpen(true);
-                            setTimeStamp(new Date().toLocaleString());
+                            setTimeStamp(getNow().toLocaleString());
                         }}
                         className="absolute right-3 top-3 flex flex-col justify-center items-center aspect-square w-10 h-10 text-center bg-twilight-indigo-800 cursor-pointer rounded-lg">
                         <FontAwesomeIcon icon={faBellConcierge}/>

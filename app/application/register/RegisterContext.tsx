@@ -7,7 +7,7 @@ import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Step1Schema, Step2Schema, Step3Schema, FormData } from "./schema";
 import { isMockMode } from "@/lib/mock-config";
-import { useMock } from "@/contexts/MockContext";
+import { useMock, useMockClock } from "@/contexts/MockContext";
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -52,7 +52,7 @@ import {SchoolInput} from "@/components/ui/schoolInput";
 import { toast } from "sonner"
 
 import {th} from "date-fns/locale";
-import {addYears, format, formatDistanceToNow } from "date-fns"
+import {addYears, format, formatDistance } from "date-fns"
 import {useStudent, StudentInfo} from "@/contexts/StudentContext";
 import {faApple, faLinux, faMicrosoft, faWindows} from "@fortawesome/free-brands-svg-icons";
 import {useUser} from "@/contexts/UserContext";
@@ -123,6 +123,7 @@ export function RegisterProvider({ children }: { children: React.ReactNode }) {
     const [isLoaded, setIsLoaded] = useState(false);
     const { studentInfo, applicationId } = useStudent();
     const { user } = useUser();
+    const { getNow } = useMockClock();
 
     const [isDataSelected, setIsDataSelected] = useState<boolean>(false);
     const [showConflictModal, setShowConflictModal] = useState<boolean>(false);
@@ -301,7 +302,7 @@ export function RegisterProvider({ children }: { children: React.ReactNode }) {
                 allData: dataToSave,
                 email: user.email,
                 application_id: applicationId,
-                updated_at: new Date()
+                updated_at: getNow()
             })
         );
     };
@@ -347,7 +348,7 @@ export function RegisterProvider({ children }: { children: React.ReactNode }) {
 
     const getRelativeTime = (date: Date | string | number) => {
         if (!date) return "ไม่ทราบเวลา";
-        return formatDistanceToNow(new Date(date), {
+        return formatDistance(new Date(date), getNow(), {
             addSuffix: true,
             locale: th
         });
@@ -1706,8 +1707,7 @@ function Step2() {
     )
 }
 
-function calculateAge(birthDateString: string | Date) {
-    const today = new Date();
+function calculateAge(birthDateString: string | Date, today: Date = new Date()) {
     const birthDate = new Date(birthDateString);
 
     let age = today.getFullYear() - birthDate.getFullYear();
@@ -1728,6 +1728,7 @@ function Step3() {
 
     const { applicationId, isLoadingApp, refreshApplication } = useStudent();
     const mock = useMock();
+    const { getNow } = useMockClock();
     const router = useRouter();
 
     const toBool = (val: boolean | string) => val === "true" || val === true || val === false;
@@ -1810,7 +1811,7 @@ function Step3() {
                 first_name: allData.name_first,
                 last_name: allData.name_last,
                 nick_name: allData.name_nick,
-                age: calculateAge(allData.info_dob),
+                age: calculateAge(allData.info_dob, getNow()),
                 birthdate: format(new Date(allData.info_dob), 'yyyy-MM-dd'),
                 gender: allData.info_gender,
                 religion: allData.info_religion,

@@ -7,7 +7,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import { useStudent } from "@/contexts/StudentContext";
-import { useMock } from "@/contexts/MockContext";
+import { useMock, useMockClock } from "@/contexts/MockContext";
 import { isMockMode } from "@/lib/mock-config";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,7 +20,7 @@ import { questionAcademicSchema } from "@/app/application/question-academic/sche
 import React, {useEffect, useState} from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import {format, formatDistanceToNow} from "date-fns";
+import {format, formatDistance} from "date-fns";
 import {th} from "date-fns/locale";
 import {motion} from "motion/react";
 
@@ -119,6 +119,7 @@ export default function questionAcademic() {
     const router = useRouter();
     const { applicationId, refreshApplication, studentAcademicAnswer } = useStudent();
     const mock = useMock();
+    const { getNow } = useMockClock();
     const [loading, setLoading] = useState(false);
 
     const [dbData, setDbData] = useState<any>(null);
@@ -258,16 +259,16 @@ export default function questionAcademic() {
             if (type) {
                 localStorage.setItem(
                     "comcamp37_question_academic_draft",
-                    JSON.stringify({ values, application_id: applicationId, updated_at: new Date() })
+                    JSON.stringify({ values, application_id: applicationId, updated_at: getNow() })
                 );
             }
         });
         return unsubscribe;
-    }, [form.watch, applicationId]);
+    }, [form.watch, applicationId, getNow]);
 
     const getRelativeTime = (date: Date | string | number) => {
         if (!date) return "ไม่ทราบเวลา";
-        return formatDistanceToNow(new Date(date), {
+        return formatDistance(new Date(date), getNow(), {
             addSuffix: true,
             locale: th
         });
